@@ -1,0 +1,367 @@
+\documentclass[9pt,a4paper,landscape]{extarticle}
+\usepackage[landscape,left=5mm,right=5mm,top=8mm,bottom=5mm]{geometry}
+\usepackage{multicol}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{graphicx}
+
+% Kill ALL extra spacing
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.3pt}
+\setlength{\columnsep}{5pt}
+\setlength{\columnseprule}{0.1pt}
+\setlength{\multicolsep}{0pt}
+\setlength{\premulticols}{0pt}
+\setlength{\postmulticols}{0pt}
+
+% Aggressive math spacing
+\setlength{\abovedisplayskip}{1pt}
+\setlength{\belowdisplayskip}{1pt}
+\setlength{\abovedisplayshortskip}{0pt}
+\setlength{\belowdisplayshortskip}{0pt}
+\setlength{\jot}{0pt} % space between lines in align
+
+% Compact sections (no numbering, minimal space)
+\newcommand{\sect}[1]{\vspace{1pt}\noindent\textbf{\color{blue!70!black}#1}\vspace{0.5pt}\hrule\vspace{1pt}}
+\newcommand{\ssect}[1]{\vspace{0.5pt}\noindent\textbf{\small\color{blue!50!black}#1}\vspace{0.5pt}}
+
+% Ultra-compact lists
+\setlist{nosep,leftmargin=1.5em,topsep=0pt,partopsep=0pt,itemsep=0pt,parsep=0pt}
+
+\pagestyle{empty}
+
+\begin{document}
+\footnotesize
+\raggedright
+
+\begin{multicols}{4}
+
+\sect{Ampacity OHL}
+\textit{Heat balance max current:}\\
+$I_{max} = \sqrt{\frac{15.95\cdot10^{-4}(vd)^{0.462}(T_c-T_a)+\epsilon\sigma(T_c^4-T_a^4)\pi d-\alpha'S'd}{R_{AC}(T_c)}}$\\
+Use cm, cm/s. $K = {}^\circ C + 273.15$\\
+
+\sect{Ampacity OHL (Adiabatic)}
+\textit{Max current for short-circuit without overheating, then max continuous load.}\\
+\textbf{1. Adiabatic Heating (Short-Circuit)}\\
+$T_{0,max} = \frac{1}{\alpha} \left[ \frac{1 + \alpha(T_{max} - T_{ref})}{e^K} - 1 \right] + T_{ref}$\\
+$K = \frac{I_{sc}^2 \cdot r(T_{ref}) \cdot \alpha \cdot t}{m \cdot c_p}$\\
+NOTE: Convert from kg/km to kg/m if needed!\\[1pt]
+$I_{sc}$: SC current [A], $r(T_{ref})$: resistance [$\Omega$/m], $\alpha$: temp coeff [1/$^\circ$C], $m$: mass [kg/m], $c_p$: specific heat [J/kg$^\circ$C] $T$: [K$\cdot$m/W] $\theta$: [°C]\\[1pt]
+\textbf{2. Continuous Ampacity (Heat Balance)}\\
+% Goal: Find steady-state $I_{max}$ for conductor temp $T_{cond}$.\\
+Balance: $P_{joule} + P_{solar} = P_{conv} + P_{rad}$\\
+$I_{max} = \sqrt{\frac{P_{conv} + P_{rad} - P_{solar}}{R_{AC}(T_{cond})}}$\\
+$r(T) = r_{20} \cdot [1 + \alpha(T-20)]$ [$\Omega$/m] \quad $R(T) = r(T) \cdot l$ [$\Omega$]\\
+
+\sect{Ampacity Cable: Cont. Current at given Temp.}
+$D = d_c + 2t_{insul}$ (full diam. w/ insulation)\\
+$R_{T\_c}$ or $T_c$ [K$\cdot$m/W.], $T_c$ or $\theta_c$ [°C], P [W]\\
+$\Delta\theta=\theta_c-\theta_a=(T_c+T_{soil})P$\\
+$R_{th,ins} = \frac{\rho_{th,ins}}{2\pi} \ln(D_{outer}/d_{cond})$ [K$\cdot$m/W]\\
+$R_{th,soil} = \frac{\rho_{th,soil}}{2\pi} \ln(4H/D_{outer})$ [K$\cdot$m/W] (single cable)\\[1pt]
+$I_{Max} = \sqrt{\frac{T_{cond} - T_{ambient}}{r_{T\_cond} \cdot (R_{th,ins} + R_{th,soil})}}$\\
+%\includegraphics[width=0.2\columnwidth]{misc/thermal-circuit.png}
+Thermal circuit: $\theta_c \!\xrightarrow{T_c}\! \theta_J \!\xrightarrow{T_{soil}}\! \theta_0$\\
+\sect{Cable Adiabatic Heating}
+\textbf{Max current conductor withstands for a given time $t$ w/o melting. Don't convert to kelvin}\\
+$\beta = \frac{1}{\alpha} - 20^{\circ}C$: Cu ($\alpha$=0.004): $\beta\approx230$, $K\approx226$; Al: $\beta\approx228$\\
+$I_{sc} = A \sqrt{\frac{\delta \cdot c_p}{\rho_{20} \cdot \alpha \cdot t} \ln\frac{T_f + \beta}{T_0 + \beta}} = A K \sqrt{\frac{1}{t} \ln\frac{T_f + \beta}{T_0 + \beta}} $\\
+$I_{sc} = A \cdot \sqrt{\frac{C_{vol} \cdot \ln(\frac{T_{final}-20 + 1/\alpha}{T_{start}-20 + 1/\alpha})}{\rho_{20} \cdot \alpha \cdot t}}$\\
+$C_{vol}$ (Volumetric Heat Capacity): Energy to heat $1\text{m}^3$ by $1\text{K}$.\\
+$C_{vol} = \delta \cdot c_p \quad [J/(m^3 \cdot K)]$\\
+$K = \sqrt{\frac{\delta c_p}{\rho_{20}\alpha}}$, $\rho_{20} = \frac{\rho_{90}}{1 + \alpha(90 - 20)}$ In case $\rho$ and $\alpha$ are not given in 20°C reference.\\
+$A$ [m$^2$] ($1$mm$^2$=$10^{-6}$m$^2$), $c_p$ [J/kgK], $\delta$ [kg/m$^3$], $\rho_{20}$ [$\Omega$m], $t$ [s], $T$ [K], $\alpha$ [1/°C]\\
+$R_{AC}$: resistance at max temp, $R_{90} = R_{20} [1 + \alpha(90-20)]$\\
+\textbf{Mutual Heating Correction}\\
+\textit{Reduces ampacity because neighbors heat soil.}\\
+$R'_{th,soil} = \frac{\rho_{th,soil}}{2\pi} \left[ \ln\left(\frac{4H}{D}\right) + \ln\left(1 + \left(\frac{2H}{s}\right)^2\right) \right]$\\
+$s$: distance between cables (center-to-center).
+\\[1pt]\textbf{Max. time before melting (Adiabatic)}\\
+$I^2 R(T) dt = m c_p dT$\\[1pt]
+\textbf{Case A (Constant R)}: $t = \frac{A^2 \cdot (\delta \cdot c_p) \cdot (T_{max} - T_{start})}{I^2 \cdot \rho_{20}}$\\[1pt]
+\textbf{Case B (Temp Dependent R)}: $R(T) = R_{ref}[1 + \alpha(T - T_{ref})]$\\
+$t = \frac{A^2 c_{vol}}{\alpha \rho_{ref} I^2} \ln\left( \frac{1 + \alpha(T_{max} - T_{ref})}{1 + \alpha(T_{start} - T_{ref})} \right)$\\
+\textbf{Case B (Temp Dep. R):} $t = \frac{A^2 \cdot C_{vol}}{\alpha \cdot \rho_{20} \cdot I^2} \ln\left( \frac{1 + \alpha(T_{max} - 20)}{1 + \alpha(T_{start} - 20)} \right)$\\[2pt]
+\sect{Constants \& General Formulas}
+$\sigma = 5.67\times10^{-8}$ W/m$^2$K$^4$ (Stefan-Boltzmann)\\
+$c = 3\times10^8$ m/s \quad $\mu_0 = 4\pi\times10^{-7}$ H/m\\
+$\varepsilon_0 = 8.854\times10^{-12}$ F/m\\
+$\alpha = e^{j4\pi/3}$ (sym. comp. operator)\\
+$\alpha' = 0.6$-$1$ (absorptivity: white-black) \quad $\epsilon_{black}=1$\\
+$R_0$: bundle radius (circumscribed circle)\\
+\text{AAAC 774 mm$^2$ (Al-59)}: $R_{20} = 0.03834\ \Omega$/km\\
+d=$2\sqrt{A/\pi}$, $A$: cross-sec. area of conductor\\
+$R = \rho \frac{l}{A} [\Omega]$, $r=\frac{\rho}{A}[\Omega/m]$\\
+\sect{Stationary Fault Currents - OHL}
+$m$: No. of cables for bundle.\textbf{OBS.} If m$>$1, use $A=mA_{cond}$ in. $r_{cond,ii}$ $R_0$: Circumscribed rad.% ($d/2$ For 2 cables), $r$: Single conductor radius\\
+\\\sect{Line-to-Line}
+$I_{LL} = \frac{U_{LL}}{2 \cdot |Z_{ii} - Z_{ij}|}$ \quad ($Z_{ij}$ uses d = $d_{ij}$ btwn. two phases)\\
+$U_{a0}=\frac{U_{LL}}{\sqrt{3}}\angle 0^\circ$, $U_{b0}=\frac{U_{LL}}{\sqrt{3}}\angle{-120^\circ}$, $U_{c0}=\frac{U_{LL}}{\sqrt{3}}\angle 120^\circ$\\
+%Mutual: $Z_{12} = Z_{21} = \left(\frac{\omega\mu_0}{8} + j\omega\frac{\mu_0}{2\pi}\ln\frac{D_{eq}}{d_{12}}\right)l$
+\sect{Line-to-Ground}
+$I_{LG} = \frac{U_{phase}}{|Z_{ii}|} = \frac{U_{LL}/\sqrt{3}}{|Z_{ii}|}$\\[2pt]
+\textbf{Throughout shield wire and only gnded at station}\\
+Line c to sw: $I_{LG} = \frac{U_{c0}}{Z_{33}+Z_{44}-2Z_{34}}$\\
+\textbf{Solidly grounded and sequence data is given}\\
+$I_{LG} = \frac{3 \cdot U_{phase}}{2 Z_1 + Z_0 + 3 Z_f}$\\
+Approx: if neglecting $Z_0$ complexity, $I = U_{ph} / Z_{loop}$.\\[1pt]
+Open circuit voltage: $U_{oc} = -Z_{ij}I_i = -\left(\frac{\omega\mu_0}{8} + j\omega\frac{\mu_0}{2\pi}\ln\frac{D_{eq}}{d_{ij}}\right)l \cdot I_i$\\
+Risk: $R = \int_{0}^{\infty} f(U) P(U) dU$\\
+\textbf{Induced Current in Shield Wire ($I_{sw}$)}\\
+$I_{sw} = - \frac{(\sum Z_{sw-phase} \cdot I_{phase})}{Z_{sw-self} + 2 R_{ground}}$\\
+$Z_{sw-phase}$: mutual impedance between shield and phases ($j\omega M$), $Z_{sw-self}$: self impedance ($R + j\omega L$).\\
+$R_{ground:}$Tower Footing Resistance.\\
+Note: For symmetric load $I_a + I_b + I_c = 0$, induced V $\neq 0$ only if distances asymmetric.\\
+
+\sect{Lightning/Surges on Shield Wire Char. $Z$}
+$Z_0 = \sqrt{L/C}$ General Wave impedance. $r_c:$ wire rad.\\
+$Z_{SW} = \sqrt{\frac{\mu_0}{\varepsilon_0}} \frac{1}{2\pi} \ln(\frac{2H}{r_c}) =  60 \ln\left(\frac{2H}{r_c}\right)$, Rmbr.; $e^{ln(x)} = x$\\
+$H$: height above gnd, $r_c$: conductor radius. The high frequency forces us to consider  L and C of towers, yielding a wave impedance.\\
+\textit{Voltage rise when $I_0$ strikes tower/wire.}\\
+$U_{peak} = I_0 \cdot Z_{eq}$ \quad $Z_{eq}  = Z_{tower} \parallel Z_{sw}$: all surge $Z$.\\
+Mid-span (2 wire paths): $Z_{eq} = Z_{sw}/2$\\
+% \textbf{Voltage on top of tower (dead end):} Use this when the lightning strikes at the end of the line.\\
+% $\alpha_{sw\_t} = \frac{2 \cdot Z_{target}}{Z_{sw} + Z_{target}}$, $\alpha_{t\_sw} = \frac{2 \cdot Z_{sw}}{Z_{sw} + Z_{target}}$\\
+% $\beta_{t\_g} = \frac{Z_g-Z_t}{Z_t+Z_g}\text{; }=-1$ (perf. gnd)\\
+% $\beta_{t\_sw} = \frac{Z_{sw}-Z_t}{Z_t+Z_{sw}}$\\
+% $t=0$:$V_0 = u_0 \cdot \alpha_{sw\_t}$\\ $t=2\tau$:$\Delta V_1 = V_0 \cdot \beta_{t\_g} \cdot \alpha_{t\_sw}$ 1st Wave $t=4\tau$:$\Delta V_2 = \Delta V_1 \cdot (\beta_{t\_g} \cdot \beta_{t\_sw})$ 2nd Wave $t=6\tau$:$\Delta V_3 = \Delta V_2 \cdot (\beta_{t\_g} \cdot \beta_{t\_sw})$ 3rd Wave\\
+\textbf{Lghtng. strikes junction directly (Current Source):}\\
+$V_0 = I_{strike} \cdot Z_{eq}$ \quad where $Z_{eq}$ is all connected paths in parallel\\[2pt]
+\textbf{Lghtng. strikes far away (Incoming Wave $U_{inc}$):}\\
+$V_0 = U_{inc} \cdot \tau_{node}$ \quad where: $\tau_{node} = \frac{2 Z_{eq}}{Z_{line} + Z_{eq}}$\\[2pt]
+\textbf{Bounce Diagram Shortcut .Voltage at top of tower:}\\
+$M = \Gamma_{top} \cdot \Gamma_{bottom}$. If perfect gnd. $\Gamma_{bottom} = -1$\\
+$t=0: \quad V(0) = V_0$\\
+$t=2\tau: \quad V(2\tau) = V(0) \cdot M$\\
+$t=4\tau: \quad V(4\tau) = V(2\tau) \cdot M$\\
+$t=6\tau: \quad V(6\tau) = V(4\tau) \cdot M$
+\sect{Steady-State Node Voltage ($t \to \infty$)}
+\textit{Final settled voltage for a wave ($U_{inc}$) bouncing inside a segment between Node A (entry) and Node B.}\\
+\textbf{1. Initial Voltage:} $V_0 = U_{inc} \cdot \alpha_{in}$ \quad \textit{($\alpha_{in}$: Transmission from source into segment)}\\[2pt]
+\textbf{2. Infinite Bounce Formula:}\\
+$V_{total} = V_0 \left( 1 + \frac{\beta_B \cdot \alpha_A}{1 - M} \right) \quad \textit{where } M = \beta_A \cdot \beta_B$\\[2pt]
+\textbf{3. Coefficients} \textit{(calculated from \textbf{inside} the segment looking outward):}\\
+-- Node A (Entry): $\alpha_A = \frac{2Z_{outA}}{Z_{seg} + Z_{outA}}$ \quad $\beta_A = \frac{Z_{outA} - Z_{seg}}{Z_{seg} + Z_{outA}}$\\
+-- Node B (Remote): $\beta_B = \frac{Z_{outB} - Z_{seg}}{Z_{seg} + Z_{outB}}$ \quad \textit{(If perfectly grounded, $\beta_B = -1$)}\\[2pt]
+\textit{Note: Always keep the negative signs on $\beta$ reflections when calculating $M$!}
+\textbf{Tower Top Reflection}\textit{(If wire continues both ways, $Z_{sw\_eq} = Z_{sw}/2$).}\\
+$\alpha = 1+\beta$ (transmission factor)\\
+Jump at step $i$ ($t=i\cdot 2\tau$): $\Delta V_i = U_{init} \beta_{bot}^i \beta_{top}^{i-1} \alpha_{top}$\\
+$V_0 = U_{init}$, $V_i = V_{i-1} + \Delta V_i$ \quad (Note: $\beta_{top}^0 = 1$)\\
+General: $Z_{eq} = \left(\sum \frac{1}{Z_i}\right)^{-1}$\\
+\sect{Ferranti Effect}
+\textit{Voltage rise on long, lightly loaded/open lines.}\\
+$\gamma = \alpha + j\beta$ [rad/m] \quad $\omega = 2\pi f$ \quad $Z_c = \sqrt{L'/C'}$ \quad $v = \frac{1}{\sqrt{L'C'}} = \frac{c}{\sqrt{\mu_r\epsilon_r}}$ \quad $\beta = \omega\sqrt{L'C'} = \frac{\omega}{v} = \omega Z_c C'$ \quad $U_A = \frac{U_{LL}}{\sqrt{3}}$ \quad lossless model yields to $\alpha = 0$\\[1pt]
+Lossy Line: $\cosh(\gamma l) = \cosh((\alpha + j\beta)l)$ \\
+Lossless line: $\cosh(j\beta l) = \cos(\beta l)$\\[1pt]
+\textbf{Cable Parameters}\\
+$L' = \frac{\mu_0}{2\pi} \ln(R/r)$ \quad $C' = \frac{2\pi \epsilon_0 \epsilon_r}{\ln(R/r)}$; r: inner rad. R: outer rad.\\[1pt]
+$Z_0 = Z_c = \frac{1}{2\pi}\sqrt{\frac{\mu_0}{\varepsilon_0}}\frac{1}{\sqrt{\varepsilon_r}}\ln(R/r) \approx \frac{60}{\sqrt{\varepsilon_r}}\ln(R/r) \quad [\Omega]$\\
+\textit{Note:$\sqrt{\varepsilon_r}$ if wave speed $v$ is given: $\sqrt{\varepsilon_r} = c/v$}\\
+\textbf{Open end:} $U_{B} = \frac{U_A}{\cos(\beta l)}$ \quad
+$I_A = j \frac{1}{Z_c} \tan(\beta l) U_A$ \quad ($\beta l$ in \textbf{rad}!)\\
+\textbf{Shunt reactor:} $L_{sh} = \frac{Z_c \sin(\beta l)}{\omega (1 - \cos(\beta l))}$\\
+For short lines: $L \approx \frac{1}{\omega^2 C_{total}}$
+
+\textbf{Material $\epsilon_r$}Air:1, XLPE:2.3, Oil/Paper:3.5-4, H$_2$O:80, $\mu_r\approx1$
+
+\textbf{Composite Lines (2 sections)}
+$\frac{U_{start}}{U_{end}} = \cos\beta_1 l_1\cos\beta_2 l_2 - \frac{Z_{c1}}{Z_{c2}}\sin\beta_1 l_1\sin\beta_2 l_2$\\
+Scaling: $v_2 = \frac{v_1}{\sqrt{\epsilon_{r2}/\epsilon_{r1}}}$, $\beta_2 = \beta_1\sqrt{\frac{\epsilon_{r2}}{\epsilon_{r1}}}$, $Z_{c2} = \frac{Z_{c1}}{\sqrt{\epsilon_{r2}/\epsilon_{r1}}}$
+\textbf{Resonance Condition}\\
+$\cos(\beta l) = 0 \Rightarrow \beta l = \pi/2$\\
+$\omega_{res} = \frac{\pi/2}{l \sqrt{L'C'}}$ \quad $f_{res} = \frac{1}{4 l \sqrt{L'C'}}$\\
+Danger: Avoid source frequencies (harmonics) close to $f_{res}$\\
+\textbf{Fault Current (L-G at End)} (obs. $U_A = U_{LL}/\sqrt{3}$)\\
+Source: $I_A = \frac{U_A}{Z_c \tanh(\gamma l)} \approx \frac{U_A}{j Z_c \tan(\beta l)}$ (Start of line)\\ %TODO: Check if right!
+Fault: $I_B = \frac{U_A}{j Z_c \sin(\beta l)}$ (End of line)\\
+\textbf{Thévenin}: $\frac{U_{B,no\_load}}{I_{B\_sc}}$\\
+$\beta = \frac{\omega}{v}.\quad $ If $Z_c$ and $C$ are given:  $\beta = \omega \cdot c \cdot Z_c$\\
+$\left(v \approx 300 \text{ m/}\mu\text{s for air, or } v = \frac{c_0}{\sqrt{\epsilon_r}} \text{ for cables}\right)$
+\\\textbf{Full Compensation (Shunt Reactor):}\\
+\textit{To make $U_{end} = U_{start}$, with $L$ reactor at the open end.}\\
+$L = \frac{Z_c \cdot \sin(\beta l)}{\omega (1 - \cos(\beta l))} \quad [\text{H}]$
+\\\sect{Capacitive Ladder Networks (High-Freq Transients)}
+\textit{At MHz frequencies (lightning), inductors act as open circuits. Both MOVs and Transformers become pure capacitive ladders governed by the exact same math.}
+\textbf{Equivalent Capacitance (Seen from top):}\\
+$C_{Eq} = \sqrt{c_g \cdot c_s} \cdot \frac{\cosh(\gamma H)}{\sinh(\gamma H)} \quad \textit{(Matches the lumped $I = j\omega C U$ model)}$
+
+\ssect{1. General Voltage Distribution}
+\textbf{Parameters:} $\gamma = \sqrt{c_{shunt} / c_{series}} = \sqrt{\frac{c_{dg}}{c_{dd}}} \quad [\text{m}^{-1}]$\\
+\textbf{Diff. Eqn:} $\frac{d^2u}{dx^2} - \gamma^2 u(x) = 0$\\
+\textbf{Solution (Bot Grounded):} $u(x) = U_{top} \frac{\sinh(\gamma x)}{\sinh(\gamma H)}$ \quad $u(0)=0, u(H)=U_{top}$\\
+\textbf{Voltage Gradient:} $\frac{du}{dx} = U_{top}\gamma \frac{\cosh(\gamma x)}{\sinh(\gamma H)}$\\
+\textbf{Stress Ratio (Top vs Bot):} $\frac{\Delta U_{top}}{\Delta U_{bot}} = \cosh(\gamma H)$
+
+\ssect{2. MOV Stack Specifics}
+\textbf{Shunt (Stray) [$c_g$, F/m]:} $c_g = \frac{2\pi\varepsilon_0}{\ln(r_{out}/r_{disc})}$\\
+\textbf{Series [$c_s$, F$\cdot$m]:} $c_s = C_s H = \frac{\Delta C_s}{N_{discs}} H$ \quad $\left(\Delta C_s = \frac{\varepsilon_r \varepsilon_0 \pi r_{disc}^2}{t_{disc}}\right)$\\
+\textbf{Equivalent Cap:} $C_{Eq} = \sqrt{c_s c_g} \coth(\gamma H)$\\
+\textbf{Max Voltage Limit:} $U_{max} = \frac{E_{limit}}{\gamma \coth(\gamma H)} \approx \frac{E_{limit}}{\gamma}$ (if $\gamma H>3$)\\[3pt]
+\textbf{Transient Steepness (Non-conducting step hit):}\\
+\includegraphics[width=0.4\columnwidth]{misc/surge-arrester-eq-cap.png}\\
+1. $U_{trans} = U_{inc} \frac{2Z_2}{Z_1 + Z_2}$ \quad (Wave entering $Z_2$ from $Z_1$)\\
+2. $\tau = Z_{Th} C_{Eq} = Z_2 C_{Eq}$ \quad (Charging time constant)\\
+3. $S_{max} = \frac{U_{trans}}{\tau} = \frac{2 U_{inc}}{(Z_1 + Z_2) C_{Eq}}$ \quad [kV/$\mu$s]\\
+4. Valid if $T_{travel} = L/v \gg \tau$ (cap charges before reflection)
+
+\ssect{3. Transformer Winding Specifics}
+\textbf{Shunt (Winding-to-Core) [$c_{dg}$, F/m]:} $c_{dg} = \frac{2\pi \epsilon_0 \epsilon_{r, oil}}{\ln(r_2/r_1)}$\\
+-- $r_1$: core radius \quad $r_2$: inner winding radius\\
+\textbf{Series (Between Discs) [$c_{dd}$, F$\cdot$m]:} $c_{dd} = \frac{\epsilon_0 \epsilon_{r, insul} A}{d} \cdot \Delta x$\\
+-- $A = \pi(r_3^2 - r_2^2)$ \quad (Disc cross-sectional area)\\
+-- $\Delta x = \frac{H_{total}}{N_{discs}}$ \quad (Height of one disc section)\\
+-- $d$: Insulation (pressboard) thickness.
+\\\sect{Capacitive Voltage Transformers (CVT)}
+\textbf{1. Ideal Voltage Division:}\\
+$\frac{U_{out}}{U_{in}} = \frac{C_1}{C_1 + C_2} \implies C_2 = C_1 \left(\frac{U_{in}}{U_{out}} - 1\right)$\\[2pt]
+\textbf{2. Distributed Parameters (Ladder Model):}\\
+\textit{Stack height $H$, Total HV Cap $C_1$, Total Stray Cap $C_g$.}\\
+Shunt to ground: $c_g = \frac{C_g}{H} \quad [\text{F/m}]$\\
+Series internal: $c_s = C_1 \cdot H \quad [\text{F}\cdot\text{m}]$
+\textbf{3. Actual Voltage Ratio (with stray cap):}\\
+\textit{Evaluates bottom current $i(0)$ injected into $C_2$. (Compare to ideal ratio to find err.)}\\
+$\frac{U_{out}}{U_{in}} = \frac{c_s \cdot \gamma}{C_2 \cdot \sinh(\gamma H)}$
+\\\textbf{Maximum Electric Field (Stress Limit):}\\
+\textit{The steepest voltage slope occurs at the HV end ($x = H$).}\\
+$E_{max} = \frac{du}{dx}\Big|_{x=H} = U_0 \cdot \gamma \frac{\cosh(\gamma H)}{\sinh(\gamma H)} \quad \textit{(or } U_0 \cdot \gamma \cdot \coth(\gamma H)\textit{)}$\\
+\textit{Note: Convert kV/mm into kV/m before solving for $U_0$!}
+\textbf{Voltage across top/bottom disc:} $\Delta U_{top} = E_{top} \cdot \Delta x$
+\\\sect{Wave Propagation \& Reflections}
+\textit{When a transient voltage wave ($U_{inc}$) travels from line impedance $Z_1$ into $Z_2$.}\\
+\textbf{Reflection Coeff ($\Gamma$):} $U_{ref} = \Gamma \cdot U_{inc}$ \quad $\Gamma = \frac{Z_2 - Z_1}{Z_2 + Z_1}$\\
+\textbf{Transmission Coeff ($\tau$):} $U_{trans} = \tau \cdot U_{inc}$ \quad $\tau = \frac{2Z_2}{Z_2 + Z_1} = 1 + \Gamma$\\[2pt]
+\textbf{Extreme Boundaries (Faults/Switches):}\\
+-- \textbf{Open End ($Z_2 = \infty$):} $\Gamma = +1$, $\tau = 2$ \quad \textit{($2U_0$!)}\\
+-- \textbf{Short Circuit ($Z_2 = 0$):} $\Gamma = -1$, $\tau = 0$ \textit{(Volt. to 0)}\\
+-- \textbf{Matched Line ($Z_1 = Z_2$):} $\Gamma = 0$, $\tau = 1$ \textit{(No changes)}
+\textbf{Capacitive Terminations (Staircase vs Exponential):}\\
+\textit{Calculate Travel Time ($\tau = length/v$) and RC Charging Time ($\tau_{cap} = Z_c \cdot C_{load}$).}\\
+-- If $\tau_{cap} \ll \tau$: The capacitor charges instantly. Acts like an ideal open-circuit (Staircase steps).\\
+-- If $\tau_{cap} > \tau$: The boundary charges slowly (Exponential curve).
+
+\sect{Re-energization (Trapped Charge \& PIR)}
+\textit{Breaker closes on an isolated line holding a trapped DC charge ($U_{line}$).}\\
+\textbf{1. Step Injected:} $\Delta U_{inc} = U_{source} - U_{line}$\\
+\textit{(Worst case: Source at $+1$ p.u., Line trapped at $-1$ p.u. $\implies \Delta U_{inc} = 2$ p.u.)}\\
+\textbf{2. Reflection:} Wave travels to remote open end and doubles: $\Delta U_{ref} = 2 \cdot \Delta U_{inc}$\\
+\textbf{3. Max Voltage:} $U_{final} = U_{line} + \Delta U_{ref}$ \quad \textit{(e.g., $-1 + 4 = \mathbf{3\ p.u.}$ max stress)}\\[2pt]
+\textbf{Mitigation Devices (To prevent 3 p.u. overvoltage):}\\
+-- \textbf{Surge Arrester:} Installed at the remote open end to clip the peak.\\
+-- \textbf{Pre-Insertion Resistor (PIR):} Breaker inserts a resistor ms before the main contacts close. It acts as a voltage divider to cut the injected wave in half.\\
+\textit{Optimal Sizing:} $\mathbf{R_{PIR} = Z_c}$ \quad \textit{($Z_c$ is the line's wave impedance)}
+\\\sect{Insulation Coordination \& Surge Arresters}
+\textit{Protecting equipment from transient overvoltages.}\\
+\textbf{Basic Insulation Level (BIL):} Max impulse voltage the equipment can survive.\\
+\textbf{Protective Margin:} $PM = \frac{BIL}{U_{residual}} - 1$ \quad \textit{(Usually requires $\ge 20\%$ margin)}\\[2pt]
+\textbf{Arrester as a Capacitor (Transient Steepness):}\\
+\textit{Before the arrester conducts, it acts as an equivalent capacitance ($C_{Eq}$). When a voltage step hits, it cannot rise instantly; it rises exponentially.}\\
+\textbf{Charging Time Constant:} $\tau = Z_{Th} C_{Eq}$ \quad \textit{($Z_{Th} = Z_1$ if at end of line, or $Z_1 || Z_2$ if mid-line)}\\
+\textbf{Max Steepness (Initial Slope):} $S_{max} = \frac{dU}{dt}\Big|_{t=0} = \frac{U_{trans}}{\tau} = \frac{2 U_{inc}}{(Z_1 + Z_2) C_{Eq}} \quad [\text{kV}/\mu\text{s}]$\\
+\textit{Valid if $T_{travel} = L/v \gg \tau$ (capacitor charges before wave reflects back).}
+\\\ssect{Separation Distance (Arrester far from equipment)}
+\textit{If the arrester is distance $L$ away from the protected equipment, the voltage at the equipment will reflect and spike higher than the arrester's protection level ($U_p$).}\\
+\textbf{1. Travel time:} $\tau = \frac{L}{v} \quad [\mu\text{s}]$ \quad \textit{(Use $v = 300 \text{ m/}\mu\text{s}$ for overhead/busbars)}\\
+\textbf{2. Max Voltage Limit:} The max equipment voltage is the \textbf{minimum} of:
+\begin{enumerate}
+    \item $U_{max} = 2 \cdot U_p$ \quad \textit{(Absolute open-end doubling)}
+    \item $U_{max} = U_p + 2 \cdot S_{trans} \cdot \tau$
+\end{enumerate}
+\textit{Note: $S_{trans}$ is the steepness of the wave \textbf{after} splitting at the junction, traveling towards the equipment!}
+\\\sect{Statistical Risk of Failure (Flashover)}
+\textit{Risk ($R$) is the overlapping area between the overvoltage distribution $f(U)$ and flashover probability $P(U)$.}\\
+$R = \int_{U_{start}}^{U_{end}} f(U) \cdot P(U) \, dU$\\[2pt]
+\textbf{1. Overvoltage Triangle $f(U)$:} (From $0$ to $U_{max}$)\\
+Area $= 1 \implies f(0) = \frac{2}{U_{max}}$\\
+$f(U) = k_f U + m_f \quad \text{where } m_f = f(0), \;\; k_f = \frac{-f(0)}{U_{max}}$\\[2pt]
+\textbf{2. Flashover Probability $P(U)$:} (Linear from $U_{start}$ to $U_{end}$)\\
+$P(U) = k_p U + m_p \quad \text{where } k_p = \frac{1}{U_{end} - U_{start}}, \;\; m_p = -k_p U_{start}$\\[2pt]
+\textbf{3. Integration Shortcut:}\\
+$R = \left[ \frac{k_f k_p}{3}U^3 + \frac{k_f m_p + m_f k_p}{2}U^2 + m_f m_p U \right]_{U_{start}}^{U_{end}}$\\
+\textit{Note: All $U_0$ variables will cancel out during evaluation!}
+\\\sect{Grounding Systems}
+\ssect{Vertical Rod}
+\textit{Single rod driven into earth. Valid when $L \gg a$.}\\
+$R = \frac{\rho}{2\pi L} \left( \ln\frac{4L}{a} - 1 \right)$\\
+-- $\rho$: soil resistivity [$\Omega$m] \quad $L$: rod length [m]\\
+-- $a$: rod \textbf{radius} [m] \quad \textit{(Trap: Do not use diameter!)}
+\sect{Transformer Short-Circuit Forces (50 Hz)}
+\textit{During a massive fault current, extreme $I \times B$ (Lorentz) forces act on the windings.}\\
+\textbf{Axial Forces:} Compress the winding vertically (discs squeeze together). Caused by parallel circular currents attracting each other and radial leakage flux.\\
+\textbf{Radial Forces:} Expand the outer winding (hoop stress/stretching) and crush the inner winding against the core (buckling). Caused by the main vertical leakage flux.
+
+\sect{Theory, Mitigation \& Concepts}
+\ssect{Safety Voltages \& Grounding}
+$V_{GPR} = I_f R_g$. Touch: $U_{touch} = V_{GPR} - V_{soil}$; Step: $\Delta V_{surf}$ over 1 m.\\
+Mesh: $V_{soil} \approx V_{GPR} \Rightarrow U_{touch}\downarrow$. No mesh: feet $\approx 0 \Rightarrow U_{touch} \approx V_{GPR}$.\\
+Transferred potential: person touches cable/shield at $V_{sub}$ while standing at $V_{earth}=0$. Fix: bond/ground at remote end.\\[1pt]
+
+\ssect{Faults \& Breaking}
+$X/R$ (DC offset): $\tau = L/R = X/(\omega R)$. High $X/R$ ($>$20--30): $I_{peak} \approx 2.7 I_{rms}$, delayed zero crossing $\Rightarrow$ harder interruption.\\
+Bundle conductors: $\uparrow$GMR $\Rightarrow L\downarrow \Rightarrow Z\downarrow \Rightarrow I_{sc}\uparrow$.\\
+TRV vs DRV: success if DRV $>$ TRV always; UHV uses multiple gaps + grading caps.\\[1pt]
+
+\ssect{Cable Ampacity Pitfalls}
+Soil drying $\Rightarrow \rho_{soil}\uparrow$ (runaway); sheath circulating currents (both-end bonding); proximity heating.\\[2pt]
+
+\ssect{Quick Component Notes}
+OLTC: transition resistors (make-before-break). GIS: SF6 pipes (compact) + VFT ($>$10 MHz); SF6 = greenhouse.\\
+HVDC breaker: no zero-crossing $\Rightarrow$ hybrid + MOV absorbs $\tfrac{1}{2}LI^2$. Rogowski: $di/dt$ (needs integrator). Optical CT: Faraday, wide BW.\\
+Cooling: ONAN / ONAF / OFAF / ODAF.
+
+\sect{Components (a--e) \& CVT}
+Corona/Grading ring; pantograph disconnector; live-tank breaker; condenser bushing (foil grading).\\
+\textbf{(a)} Stockbridge damper \quad \textbf{(b)} Arcing horn \quad \textbf{(c)} Semicon layers \quad \textbf{(d)} CVT \quad \textbf{(e)} Condenser bushing.\\
+CVT: divider $C_1$ (HV stack) + $C_2$ + VT; stray $c_g$ drains current $\Rightarrow$ ratio/phase error.\\[2pt]
+\includegraphics[width=0.20\columnwidth]{misc/sub-comp-a.png}\includegraphics[width=0.20\columnwidth]{misc/sub-comp-b.png}\includegraphics[width=0.20\columnwidth]{misc/sub-comp-c.png}\includegraphics[width=0.20\columnwidth]{misc/sub-comp-d.png}\includegraphics[width=0.20\columnwidth]{misc/sub-comp-e.png}\\
+\includegraphics[width=0.60\columnwidth]{misc/substation-components.png}\\
+{\scriptsize
+\textbf{A-3} Surge arrester: non-linear (MOV) device that clamps transient overvoltages to $U_p$ ($U_{residual}$) and absorbs surge energy.\\
+\textbf{B-5} Bushing: insulated HV feedthrough into grounded equipment; condenser/stress-grading body + long creepage distance (sheds) to avoid flashover.\\
+\textbf{C-4} CVT: measures system voltage (often at UHV); capacitive divider ($C_1$-$C_2$) + inductive VT; stray $c_g$ causes ratio/phase error.\\
+\textbf{D-1} CT: measures load/fault currents for metering + relay signals; accuracy limited by burden + saturation (knee-point).\\
+\textbf{E-2} Circuit breaker: interrupts current; 2-break shares TRV; grading capacitors/resistors help equalize $\Delta U$ across breaks.\\
+}
+\includegraphics[width=0.50\columnwidth]{misc/transformer-questions.png}\\
+{\scriptsize
+\textbf{1} HV bushing: conducts current through grounded tank while insulating; internal insulation (e.g., OIP) + sheds give creepage distance against flashover.\\
+\textbf{2} OLTC: regulates output voltage under load by changing turns; separate oil compartment keeps arcing by-products out, transition resistors bridge taps.\\
+\textbf{3} Radiator/cooling bank: dissipates losses heat; hot oil in top, cooled oil returns bottom (thermosyphon), often fan-assisted (ONAF).\\
+\textbf{4} Surge arrester: stacked MOV blocks; high $R$ at nominal, low $R$ during surge; safely discharges lightning/switching surges to ground.\\
+\textbf{5} Magnetic core (upper yoke): laminated CRGO steel gives low reluctance + low eddy losses; tight clamping reduces vibration/acoustic noise.\\
+}
+\includegraphics[width=0.50\columnwidth]{misc/breaker-chamber.png}\\
+{\scriptsize
+\textbf{a) Bushing}: insulated feed-through into grounded dead-tank; condenser body for $E$-field stress grading.\\
+\textbf{b) CT}: mainly for protection; CTs on both sides enable inside/outside fault discrimination (breaker differential/protection zones).\\
+\textbf{c) Multiple breaker chambers (live-tank)}: dielectric recovery not linear $\Rightarrow$ easier to withstand TRV with several smaller gaps (series breaks) than one large gap; typically $>\sim$300 kV uses 2 breaks, UHV systems use 4 breaks ($\sim$800--1100 kV).\\
+}
+\includegraphics[width=0.30\columnwidth]{misc/circuit-breakers.png}\\
+{\scriptsize
+\textbf{d) Circuit Breaker Voltage Curves}\\
+\textbf{Curve 1 (Dielectric Recovery Voltage, DRV):} Breaker dielectric withstand after current interruption at a zero-crossing. The gap must rapidly recover from an ionized state to a highly insulating state.\\
+\textbf{Curves 2a, 2b, 2c (Transient Recovery Voltage, TRV):} Examples of transient recovery voltages appearing across the breaker right after interruption. For successful interruption, DRV (Curve 1) must recover faster than the TRV.\\
+\textbf{Dots (Crossing points):} Critical instants where TRV exceeds DRV; restrike may occur, potentially leading to breaker failure/explosion.\\
+}
+\includegraphics[width=0.95\columnwidth]{misc/earth-potential-rise.png}\\
+{\scriptsize
+\textbf{a) Touch Voltage ($U_{ST}$):} Touch voltage = potential difference between hands (touching grounded structure) and feet (standing on soil).\\
+\textbf{b) Grounding Mesh Effect:} At point \textbf{a}, a grounding mesh (S1--S3 bonded to transformer) raises local soil potential towards the structure potential $\Rightarrow U_{ST}$ smaller. Point \textbf{b} lacks this local mesh effect.\\
+\textbf{c) Step Voltage ($U_{SS}$):} Step voltage = potential difference between the two feet during a standard step (typically 1 m) on the soil surface during a fault.\\
+\textbf{d) Transferred Earth Voltage ($U_{TSTE}$):} Substation GPR can be transferred along an outgoing cable/shield to a remote site. If the shield is not locally grounded at the remote end, touch voltage can become very high; grounding/bonding the shield at the remote end reduces it.\\
+\textbf{e) Ground Resistance (vertical rod):} $R = \frac{\rho}{2\pi L}\left(\ln\left(\frac{4L}{a}\right)-1\right)$, where $\rho$ = soil resistivity, $a$ = rod radius, $L$ = rod length.\\
+\textbf{f) Importance of $X/R$:} $X/R$ sets the DC-offset decay time constant $\tau=L/R=X/(\omega R)$, controlling how fast a zero-crossing returns for interruption. Slow decay $\Rightarrow$ delayed zero crossings and higher thermal stress ($I^2t$).\\
+}
+\includegraphics[width=0.60\columnwidth]{misc/last.png}\\
+{\scriptsize
+\textbf{a) Multiple Breaker Poles (UHV Breaker i):} A single interrupter chamber struggles with very high recovery voltages; series-connected chambers divide the recovery voltage. Breaker \textbf{i)} is UHV and therefore uses \textbf{four} chambers.\\
+\textbf{b) Parallel Components (Capacitors):} Capacitors in parallel with each breaker pole help distribute TRV uniformly across the series interrupter chambers.\\
+\textbf{c) Pre-insertion Resistors:} Inserted in series during energization; choosing $R\approx Z_c$ halves the switching transient compared to no resistor. Main contacts bypass the resistor after about half an AC cycle.\\
+\textbf{d) Dead-Tank Breaker (Breaker ii):} Breaker \textbf{ii)} is a dead-tank breaker; lower center of gravity makes it common/beneficial in earthquake-prone areas.\\
+\textbf{e) Component (X) --- Bushings:} (X) are bushings (insulated HV feed-throughs). Key design goal is electric-stress control to avoid high $E$-fields both inside the bushing and along the outer porcelain/air side (flashover risk).\\
+}
+\end{multicols}
+\end{document}
