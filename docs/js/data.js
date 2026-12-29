@@ -211,6 +211,12 @@ window.STUDY_DATA = {
             wide: true,
             title: "The Protection Loop: CTs (Sensors) → Protection Relays (Brain) → Circuit Breaker (Muscle)",
             caption: "Why dead-tank breakers mount one Current Transformer (CT) on EACH side of the interrupter: CT 2 feeds the busbar relay (Zone A) while CT 1 feeds the line relay (Zone B). Their overlapping protection zones cover the breaker tank itself so an internal breaker fault (F2) has zero blind spot, while external busbar (F1) and line (F3) faults isolate selectively."
+          },
+          {
+            src: "assets/grading_capacitor.png",
+            wide: true,
+            title: "What Is a Grading Capacitor? (Enforcing Equal Voltage Sharing Across Series Chambers)",
+            caption: "Without grading capacitors, stray capacitance to ground ($C_g$) at the midpoint between series breaking chambers forces Chamber 1 to take ~75% of the voltage and restrike. Bolting large identical grading capacitors ($C_{\\text{grad}} \\gg C_g$, typically $1000\\text{ to }2000\\text{ pF}$) in parallel with each chamber swamps the stray leak and forces an even ~50/50 voltage split."
           }
         ],
         concepts: [
@@ -223,7 +229,11 @@ window.STUDY_DATA = {
             body: "Sharp metal edges, stranded cable conductors, and grounded tank walls concentrate electric field lines. In a plain cylinder of insulation around a wire, the innermost ring has the smallest circumference and therefore the smallest capacitance $C_1$, while outer rings have huge capacitances. Because series capacitors share the same charge ($V_i = Q/C_i$), the tiny innermost layer gets overloaded with nearly half of the total voltage while the outer insulation is wasted. A condenser bushing fixes this by wrapping concentric aluminum foil cylinders inside the paper insulation and making each outer foil progressively shorter as its radius grows ($A = 2\\pi r L = \\text{constant}$). That gives every layer the exact same capacitance ($C_1 = C_2 = \\dots = C_n$) so every layer carries an equal share of the voltage, cutting the peak radial electric field nearly in half and stepping the voltage smoothly along the outside porcelain surface."
           },
           {
-            heading: "3. Earth Potential Rise (EPR) During Ground Faults",
+            heading: "3. What Is a Grading Capacitor (and Why Multi-Chamber Breakers Need Them)?",
+            body: "When a $400\\text{ kV}$ or $800\\text{ kV}$ circuit breaker puts 2 or 4 breaking chambers in series, each open contact gap only has a tiny self-capacitance (around $50\\text{ pF}$), while the metal joint between chambers has a larger stray capacitance to ground ($C_g \\approx 100\\text{ pF}$). That stray path leaks capacitive current to ground, so the chamber closest to the live line ends up carrying 70% to 80% of the total voltage and restrikes! A grading capacitor is simply a much larger, known high-voltage capacitor ($C_{\\text{grad}} \\approx 1000\\text{ to }2000\\text{ pF} \\gg C_g$) connected in parallel across each breaking chamber. Because $C_{\\text{grad}}$ is 10 to 20 times larger than $C_g$, it dominates the capacitive voltage divider and forces every open chamber to share the Transient Recovery Voltage (TRV) equally (50/50 for two chambers, 25/25/25/25 for four). In practice, because a small AC current can still pass through the grading capacitors when the breaker is open, substations always place a mechanical disconnector switch in series for safe maintenance."
+          },
+          {
+            heading: "4. Earth Potential Rise (EPR) During Ground Faults",
             body: "When thousands of amps of L-G fault current flow into a substation grounding grid with resistance $R_e$, the entire substation ground rises to $U_E = I_f R_e$ above remote earth. Humans are not hurt by absolute voltage, they are hurt by voltage differences across their body: Touch voltage $U_{ST}$ (hand to feet), Step voltage $U_{SS}$ (foot to foot), and Transferred potential $U_{TSTE}$ (when an outgoing cable sheath carries $U_E$ outside the substation fence)."
           }
         ],
