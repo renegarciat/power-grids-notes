@@ -217,6 +217,12 @@ window.STUDY_DATA = {
             wide: true,
             title: "What Is a Grading Capacitor? (Enforcing Equal Voltage Sharing Across Series Chambers)",
             caption: "Without grading capacitors, stray capacitance to ground ($C_g$) at the midpoint between series breaking chambers forces Chamber 1 to take ~75% of the voltage and restrike. Bolting large identical grading capacitors ($C_{\\text{grad}} \\gg C_g$, typically $1000\\text{ to }2000\\text{ pF}$) in parallel with each chamber swamps the stray leak and forces an even ~50/50 voltage split."
+          },
+          {
+            src: "assets/pir_how_it_works.png",
+            wide: true,
+            title: "How a Pre-Insertion Resistor (PIR) Limits Switching Overvoltages",
+            caption: "Used when closing (or autoreclosing) a long unloaded overhead line. An auxiliary contact inserts $R \\approx Z_0$ ($300\\text{ to }400\\,\\Omega$) in series for ~10 ms to cut the launched switching wave in half and absorb reflections, before the main breaker contacts close in parallel to bypass the resistor."
           }
         ],
         concepts: [
@@ -233,7 +239,11 @@ window.STUDY_DATA = {
             body: "When a $400\\text{ kV}$ or $800\\text{ kV}$ circuit breaker puts 2 or 4 breaking chambers in series, each open contact gap only has a tiny self-capacitance (around $50\\text{ pF}$), while the metal joint between chambers has a larger stray capacitance to ground ($C_g \\approx 100\\text{ pF}$). That stray path leaks capacitive current to ground, so the chamber closest to the live line ends up carrying 70% to 80% of the total voltage and restrikes! A grading capacitor is simply a much larger, known high-voltage capacitor ($C_{\\text{grad}} \\approx 1000\\text{ to }2000\\text{ pF} \\gg C_g$) connected in parallel across each breaking chamber. Because $C_{\\text{grad}}$ is 10 to 20 times larger than $C_g$, it dominates the capacitive voltage divider and forces every open chamber to share the Transient Recovery Voltage (TRV) equally (50/50 for two chambers, 25/25/25/25 for four). In practice, because a small AC current can still pass through the grading capacitors when the breaker is open, substations always place a mechanical disconnector switch in series for safe maintenance."
           },
           {
-            heading: "4. Earth Potential Rise (EPR) During Ground Faults",
+            heading: "4. Pre-Insertion Resistors (PIR) During Line Closing",
+            body: "While arc extinction happens when a breaker opens, a Pre-Insertion Resistor (PIR) protects the grid when a breaker closes onto a long unloaded overhead line (especially during autoreclosing). If the disconnected line still holds a trapped DC charge of $-U_0$ and the breaker closes directly at source peak $+U_0$, it launches a $+2U_0$ travelling step that doubles at the open far end ($+4U_0$), producing $+3U_0$ total voltage. A PIR uses a two-step closing sequence: first, an auxiliary switch inserts a resistor $R \\approx Z_0$ ($300\\text{ to }400\\,\\Omega$) in series with the line for about $10\\text{ ms}$ (half a $50\\text{ Hz}$ cycle), forming a voltage divider ($\\frac{Z_0}{R+Z_0} = \\frac{1}{2}$) that cuts the launched step in half and absorbs returning reflections; second, the main breaker contacts close in parallel to short out (bypass) the resistor so it carries no continuous load current."
+          },
+          {
+            heading: "5. Earth Potential Rise (EPR) During Ground Faults",
             body: "When thousands of amps of L-G fault current flow into a substation grounding grid with resistance $R_e$, the entire substation ground rises to $U_E = I_f R_e$ above remote earth. Humans are not hurt by absolute voltage, they are hurt by voltage differences across their body: Touch voltage $U_{ST}$ (hand to feet), Step voltage $U_{SS}$ (foot to foot), and Transferred potential $U_{TSTE}$ (when an outgoing cable sheath carries $U_E$ outside the substation fence)."
           }
         ],
