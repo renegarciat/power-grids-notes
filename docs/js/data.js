@@ -205,6 +205,12 @@ window.STUDY_DATA = {
             src: "assets/bushing_grading.png",
             title: "Top View of a Condenser Bushing: Radial Field Profile",
             caption: "Looking from above at the concentric foil cylinders ($C_1\\text{–}C_5$) between the live central conductor and the grounded flange. Compare the red 'Without Grading' $1/r$ spike right at the conductor against the flatter blue 'With Grading' sawtooth curve."
+          },
+          {
+            src: "assets/protection_zones_loop.png",
+            wide: true,
+            title: "The Protection Loop: CTs (Sensors) → Protection Relays (Brain) → Circuit Breaker (Muscle)",
+            caption: "Why dead-tank breakers mount one Current Transformer (CT) on EACH side of the interrupter: CT 2 feeds the busbar relay (Zone A) while CT 1 feeds the line relay (Zone B). Their overlapping protection zones cover the breaker tank itself so an internal breaker fault (F2) has zero blind spot, while external busbar (F1) and line (F3) faults isolate selectively."
           }
         ],
         concepts: [
