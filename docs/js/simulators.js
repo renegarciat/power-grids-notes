@@ -675,12 +675,63 @@ window.STUDY_SIMS = (function () {
   }
 
   /* =========================================================
-     MODULE 4: Bewley Lattice Tower-Top Plotter + Arrester Lab
+     MODULE 4: Animated Wave Closing + Bewley Lattice + Arrester Lab
      ========================================================= */
   function mountM4Lab(container) {
     container.innerHTML = `
       <div class="card">
-        <h2>Interactive Lab 4A: Bewley Lattice Tower-Top Voltage Plotter</h2>
+        <h2>Interactive Lab 4A: Animated Travelling Wave When a Switch Closes</h2>
+        <p class="muted">Watch voltage $u(x,t)$ and current $i(x,t)$ travel down a 300 km overhead line ($Z_0 = 350\\,\\Omega$, one-way travel time $\\tau = 1\\text{ ms}$) after closing the breaker at $t = 0$. Toggle the Pre-Insertion Resistor (PIR) or drag the time slider to freeze any instant!</p>
+        <div class="preset-row">
+          <button class="preset-chip" id="w-p-reclose">Preset: Worst-Case Reclose (No PIR → +3U₀)</button>
+          <button class="preset-chip" id="w-p-pir">Preset: Matched PIR (R = Z₀ → Calm +1U₀)</button>
+          <button class="preset-chip" id="w-p-uncharged">Preset: Uncharged Line (0 → +2U₀)</button>
+          <button class="preset-chip" id="w-p-short">Preset: Short-Circuit Far End (β = −1)</button>
+        </div>
+        <div class="sim-grid">
+          <div class="sim-controls">
+            <div style="display:flex; gap:8px;">
+              <button class="btn-primary" id="w-play" style="flex:1;">Pause</button>
+              <button class="btn-light" id="w-reset">Reset t = 0</button>
+            </div>
+            <div class="control-row">
+              <label>Time Scrubber <i>t</i> / &tau; <span id="w-t-val">0.00 τ</span></label>
+              <input type="range" id="w-t" min="0" max="4.5" step="0.01" value="0" />
+            </div>
+            <div class="control-row">
+              <label>Playback Speed <span id="w-spd-val">0.45 τ/s</span></label>
+              <input type="range" id="w-spd" min="0.15" max="1.2" step="0.05" value="0.45" />
+            </div>
+            <div class="control-row">
+              <label>Pre-Insertion Resistor <i>R</i><sub>PIR</sub> <span id="w-r-val">0 Ω (Off)</span></label>
+              <input type="range" id="w-r" min="0" max="700" step="25" value="0" />
+            </div>
+            <div class="control-row">
+              <label>Initial Trapped Voltage <i>u</i><sub>init</sub> <span id="w-ui-val">−1.0 U₀</span></label>
+              <select id="w-ui">
+                <option value="-1" selected>−1.0 U₀ (Trapped opposite charge)</option>
+                <option value="0">0.0 U₀ (Uncharged line)</option>
+              </select>
+            </div>
+            <div class="control-row">
+              <label>Remote End Termination</label>
+              <select id="w-end">
+                <option value="open" selected>Open End (Z = ∞, β = +1)</option>
+                <option value="short">Short Circuit (Z = 0, β = −1)</option>
+                <option value="matched">Matched Load (Z = Z₀, β = 0)</option>
+              </select>
+            </div>
+            <div class="callout" id="w-narration" style="margin:4px 0 0; font-size:12.5px; line-height:1.45;"></div>
+          </div>
+          <div>
+            <div class="kpi-grid" id="w-kpis"></div>
+            <div class="svg-stage" id="w-svg"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Interactive Lab 4B: Bewley Lattice Tower-Top Voltage Plotter</h2>
         <p class="muted">Simulates a step lightning strike hitting a tower top connected to shield wire(s) and footing resistance R_e. Plots u_top(t) from 0 to 10·tau_t.</p>
         <div class="preset-row">
           <button class="preset-chip" id="m4-p-2024">Preset: Exam 2024/2020 (R_e = 0, Z_t = 60, Z_s = 480)</button>
@@ -720,7 +771,7 @@ window.STUDY_SIMS = (function () {
       </div>
 
       <div class="card">
-        <h2>Interactive Lab 4B: Surge Arrester Distance Margin (Substation Transformer)</h2>
+        <h2>Interactive Lab 4C: Surge Arrester Distance Margin (Substation Transformer)</h2>
         <p class="muted">When a surge arrester clamps at U_p, an open-circuit transformer located at distance d still sees a higher voltage U_max = U_p + 2·s·(d/v) because of travel time delay.</p>
         <div class="sim-grid">
           <div class="sim-controls">
@@ -747,6 +798,296 @@ window.STUDY_SIMS = (function () {
         </div>
       </div>
     `;
+
+    // === Lab 4A: Animated Line Closing & Wave Reflection Simulator ===
+    const Z0_LINE = 350; // Ohm
+    const wPlayBtn = container.querySelector("#w-play");
+    const wResetBtn = container.querySelector("#w-reset");
+    const wTEl = container.querySelector("#w-t");
+    const wSpdEl = container.querySelector("#w-spd");
+    const wREl = container.querySelector("#w-r");
+    const wUiEl = container.querySelector("#w-ui");
+    const wEndEl = container.querySelector("#w-end");
+    const wKpis = container.querySelector("#w-kpis");
+    const wSvg = container.querySelector("#w-svg");
+    const wNarr = container.querySelector("#w-narration");
+
+    let wPlaying = true;
+    let wTime = 0.0;
+    let wLastTs = null;
+
+    function getWaveParams() {
+      const R = parseFloat(wREl.value);
+      const uInit = parseFloat(wUiEl.value);
+      const endMode = wEndEl.value;
+      const betaL = endMode === "open" ? 1 : endMode === "short" ? -1 : 0;
+      const betaS = (R - Z0_LINE) / (R + Z0_LINE);
+      const w0 = (Z0_LINE / (R + Z0_LINE)) * (1.0 - uInit); // first forward wave (in units of U0)
+      return { R, uInit, endMode, betaL, betaS, w0 };
+    }
+
+    // Exact wave superposition at normalized position xi in [0, 1] and normalized time T = t / tau
+    function evalWave(xi, T, p) {
+      let u = p.uInit;
+      let curr = 0; // in units of U0 / Z0
+      for (let k = 0; k <= 4; k++) {
+        const wkPlus = p.w0 * Math.pow(p.betaL * p.betaS, k);
+        if (Math.abs(wkPlus) < 1e-4) break;
+        if (T >= 2 * k + xi) {
+          u += wkPlus;
+          curr += wkPlus;
+        }
+        const wkMinus = p.betaL * wkPlus;
+        if (Math.abs(wkMinus) >= 1e-4 && T >= 2 * k + 2 - xi) {
+          u += wkMinus;
+          curr -= wkMinus;
+        }
+      }
+      return { u, curr };
+    }
+
+    function renderWaveFrame() {
+      const p = getWaveParams();
+      const T = wTime;
+
+      container.querySelector("#w-t-val").textContent = `${T.toFixed(2)} τ (${T.toFixed(2)} ms)`;
+      container.querySelector("#w-spd-val").textContent = `${parseFloat(wSpdEl.value).toFixed(2)} τ/s`;
+      container.querySelector("#w-r-val").textContent = p.R === 0 ? "0 Ω (No PIR)" : p.R === Z0_LINE ? `${p.R} Ω (= Z₀ Matched!)` : `${p.R} Ω`;
+      container.querySelector("#w-ui-val").textContent = p.uInit < 0 ? "−1.0 U₀" : "0.0 U₀";
+
+      const atA = evalWave(0.001, T, p);
+      const atB = evalWave(0.999, T, p);
+
+      // Compute peak remote-end voltage over [0, T]
+      let peakB = Math.abs(p.uInit);
+      let signedPeakB = p.uInit;
+      for (let ts = 0; ts <= T + 0.001; ts += 0.05) {
+        const v = evalWave(0.999, Math.min(ts, T), p).u;
+        if (Math.abs(v) > peakB) {
+          peakB = Math.abs(v);
+          signedPeakB = v;
+        }
+      }
+      if (Math.abs(atB.u) > peakB) {
+        peakB = Math.abs(atB.u);
+        signedPeakB = atB.u;
+      }
+
+      // Active wave front location and amplitude
+      const leg = Math.floor(T); // 0: 0->1 (fwd), 1: 1->2 (bwd), 2: 2->3 (fwd)...
+      const frac = T - leg;
+      const isFwd = leg % 2 === 0;
+      const kLeg = Math.floor(leg / 2);
+      const frontXi = isFwd ? frac : 1 - frac;
+      const frontAmp = isFwd
+        ? p.w0 * Math.pow(p.betaL * p.betaS, kLeg)
+        : p.betaL * p.w0 * Math.pow(p.betaL * p.betaS, kLeg);
+      const hasFront = T > 0.005 && Math.abs(frontAmp) > 0.02;
+
+      // Narration explaining the live physics
+      let narr = "";
+      if (T < 0.02) {
+        narr = `<strong>t = 0 (Switch Closing):</strong> Source (+1.0 U₀) connects to the line (initial voltage ${p.uInit.toFixed(1)} U₀). First forward step launched: <strong>Δu = ${p.w0 >= 0 ? "+" : ""}${p.w0.toFixed(2)} U₀</strong>.`;
+      } else if (leg === 0) {
+        narr = `<strong>1st Forward Wave (→):</strong> Charging fresh meters of line at 300 m/μs. Behind the front: u = ${atA.u.toFixed(2)} U₀ and current I = +${atA.curr.toFixed(2)} I₀. Ahead of it: the far end still sits at ${p.uInit.toFixed(1)} U₀ and does NOT know the switch closed yet!`;
+      } else if (leg === 1) {
+        if (p.endMode === "open") {
+          narr = `<strong>Reflected at Open End (←):</strong> Water hammer! Rushing current hits the open end (I = 0), launching a backward wave Δu = +${frontAmp.toFixed(2)} U₀. Behind the returning front, current drops to <strong>0 A</strong> while voltage jumps to <strong>${atB.u >= 0 ? "+" : ""}${atB.u.toFixed(2)} U₀</strong>!`;
+        } else if (p.endMode === "short") {
+          narr = `<strong>Reflected at Short Circuit (←):</strong> Voltage is forced to 0 V (β = −1), launching an inverted wave Δu = ${frontAmp.toFixed(2)} U₀ back toward the source while current DOUBLES to +${atB.curr.toFixed(2)} I₀!`;
+        } else {
+          narr = `<strong>Matched Load (β = 0):</strong> The wave is 100% absorbed at the far end! No reflection travels back; the entire line sits calmly at steady state.`;
+        }
+      } else if (!hasFront) {
+        narr = `<strong>Wave Absorbed!</strong> Because R = Z₀ (β_src = 0) or the load is matched, reflections died out cleanly. The line rests calmly at u = ${atB.u.toFixed(2)} U₀ with I = ${atB.curr.toFixed(2)} I₀.`;
+      } else {
+        narr = `<strong>Bounce #${leg} (${isFwd ? "→ Forward" : "← Reflected"}):</strong> Wave step Δu = ${frontAmp >= 0 ? "+" : ""}${frontAmp.toFixed(2)} U₀ travelling across the line (β_src = ${p.betaS.toFixed(2)}, β_end = ${p.betaL}).`;
+      }
+      wNarr.innerHTML = narr;
+
+      const uColor = Math.abs(atB.u) > 2.05 ? "#dc2626" : Math.abs(atB.u) > 1.55 ? "#b45309" : "#15803d";
+      wKpis.innerHTML = `
+        <div class="kpi">
+          <div class="kpi-label">Remote End u_B(t)</div>
+          <div class="kpi-value" style="color:${uColor};">${atB.u >= 0 ? "+" : ""}${atB.u.toFixed(2)} U₀</div>
+          <div class="kpi-sub">Peak so far: ${signedPeakB >= 0 ? "+" : ""}${signedPeakB.toFixed(2)} U₀</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Source End u_A(t)</div>
+          <div class="kpi-value" style="color:#1d4ed8;">${atA.u >= 0 ? "+" : ""}${atA.u.toFixed(2)} U₀</div>
+          <div class="kpi-sub">Current i_A = ${atA.curr >= 0 ? "+" : ""}${atA.curr.toFixed(2)} I₀</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Initial Step Δu₀</div>
+          <div class="kpi-value">${p.w0 >= 0 ? "+" : ""}${p.w0.toFixed(2)} U₀</div>
+          <div class="kpi-sub">Z₀/(R+Z₀) = ${(Z0_LINE / (p.R + Z0_LINE)).toFixed(2)}</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Reflections</div>
+          <div class="kpi-value">β_end=${p.betaL}, β_src=${p.betaS.toFixed(2)}</div>
+          <div class="kpi-sub">${p.R === Z0_LINE ? "PIR absorbs returning wave!" : p.R === 0 ? "Stiff source (β_src = −1)" : "Partial PIR damping"}</div>
+        </div>
+      `;
+
+      // Build 3-panel SVG (Voltage vs x, Current vs x, u_B vs t)
+      const W = 680, H = 485;
+      const padL = 56, padR = 24, plotW = W - padL - padR;
+
+      // Panel 1: Voltage u(x, t) in [-1.5, +3.5]
+      const y1T = 28, y1H = 148, y1B = y1T + y1H;
+      const uMin = -1.5, uMax = 3.5;
+      const toY1 = (u) => y1T + ((uMax - u) / (uMax - uMin)) * y1H;
+
+      // Panel 2: Current i(x, t) in [-2.8, +4.2]
+      const y2T = 204, y2H = 112, y2B = y2T + y2H;
+      const iMin = -2.8, iMax = 4.2;
+      const toY2 = (c) => y2T + ((iMax - c) / (iMax - iMin)) * y2H;
+
+      // Panel 3: Scope u_B(t) for t in [0, 4.5]
+      const y3T = 346, y3H = 112, y3B = y3T + y3H;
+      const toY3 = (u) => y3T + ((uMax - u) / (uMax - uMin)) * y3H;
+      const toX3 = (tVal) => padL + (tVal / 4.5) * plotW;
+
+      const N = 180;
+      const uPts = [], uFill = [`${padL},${toY1(0).toFixed(1)}`];
+      const iPts = [], iFill = [`${padL},${toY2(0).toFixed(1)}`];
+      for (let j = 0; j <= N; j++) {
+        const xi = j / N;
+        const x = padL + xi * plotW;
+        const val = evalWave(xi, T, p);
+        const yu = toY1(Math.max(uMin, Math.min(uMax, val.u)));
+        const yi = toY2(Math.max(iMin, Math.min(iMax, val.curr)));
+        uPts.push(`${x.toFixed(1)},${yu.toFixed(1)}`);
+        uFill.push(`${x.toFixed(1)},${yu.toFixed(1)}`);
+        iPts.push(`${x.toFixed(1)},${yi.toFixed(1)}`);
+        iFill.push(`${x.toFixed(1)},${yi.toFixed(1)}`);
+      }
+      uFill.push(`${(padL + plotW).toFixed(1)},${toY1(0).toFixed(1)}`);
+      iFill.push(`${(padL + plotW).toFixed(1)},${toY2(0).toFixed(1)}`);
+
+      // Scope trace up to T (and faint preview up to 4.5)
+      const scopePreview = [];
+      const scopeLive = [];
+      for (let j = 0; j <= 180; j++) {
+        const tv = (j / 180) * 4.5;
+        const uv = evalWave(0.999, tv, p).u;
+        const pt = `${toX3(tv).toFixed(1)},${toY3(Math.max(uMin, Math.min(uMax, uv))).toFixed(1)}`;
+        scopePreview.push(pt);
+        if (tv <= T + 0.005) scopeLive.push(pt);
+      }
+
+      const fx = padL + frontXi * plotW;
+      const frontSvg = hasFront
+        ? `
+          <line x1="${fx.toFixed(1)}" y1="${y1T}" x2="${fx.toFixed(1)}" y2="${y2B}" stroke="#dc2626" stroke-width="2" stroke-dasharray="5,4" />
+          <circle cx="${fx.toFixed(1)}" cy="${toY1(Math.max(uMin, Math.min(uMax, evalWave(Math.max(0.001, Math.min(0.999, frontXi + (isFwd ? -0.02 : 0.02))), T, p).u))).toFixed(1)}" r="5.5" fill="#dc2626" stroke="#fff" stroke-width="2" />
+          <rect x="${Math.min(W - padR - 142, Math.max(padL + 4, fx - 68)).toFixed(1)}" y="${y1T + 4}" width="138" height="20" rx="5" fill="#fee2e2" stroke="#dc2626" stroke-width="1.2" />
+          <text x="${Math.min(W - padR - 73, Math.max(padL + 73, fx + 1)).toFixed(1)}" y="${y1T + 18}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#991b1b">${isFwd ? "→ Fwd" : "← Refl"} Δu = ${frontAmp >= 0 ? "+" : ""}${frontAmp.toFixed(2)} U₀</text>
+        `
+        : "";
+
+      const endLabel = p.endMode === "open" ? "Open End (Z=∞)" : p.endMode === "short" ? "Short End (Z=0)" : "Matched (Z=Z₀)";
+
+      wSvg.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}">
+          <!-- Panel 1: Voltage u(x, t) -->
+          <text x="${padL}" y="18" font-size="12" font-weight="700" fill="#1e3a8a">1. Voltage Along Line u(x, t)   [Source A (+1 U₀${p.R > 0 ? ` + PIR ${p.R}Ω` : ""}) → ${endLabel}]</text>
+          <!-- Danger zone > +2 U0 -->
+          <rect x="${padL}" y="${y1T}" width="${plotW}" height="${(toY1(2) - y1T).toFixed(1)}" fill="rgba(220,38,38,0.08)" />
+          <line x1="${padL}" y1="${toY1(2).toFixed(1)}" x2="${padL + plotW}" y2="${toY1(2).toFixed(1)}" stroke="#fca5a5" stroke-dasharray="4,4" />
+          <text x="${padL + plotW - 4}" y="${(toY1(2) - 4).toFixed(1)}" text-anchor="end" font-size="10" font-weight="700" fill="#dc2626">Overvoltage zone (&gt; 2 U₀)</text>
+
+          ${[-1, 0, 1, 2, 3].map((v) => `
+            <line x1="${padL}" y1="${toY1(v).toFixed(1)}" x2="${padL + plotW}" y2="${toY1(v).toFixed(1)}" stroke="${v === 0 ? "#64748b" : "#e2e8f0"}" stroke-width="${v === 0 ? 1.4 : 1}" />
+            <text x="${padL - 7}" y="${(toY1(v) + 4).toFixed(1)}" text-anchor="end" font-size="10.5" fill="#475569">${v > 0 ? "+" + v : v} U₀</text>
+          `).join("")}
+          <polygon points="${uFill.join(" ")}" fill="rgba(29,78,216,0.16)" />
+          <polyline points="${uPts.join(" ")}" fill="none" stroke="#1d4ed8" stroke-width="3" />
+          <rect x="${padL}" y="${y1T}" width="${plotW}" height="${y1H}" fill="none" stroke="#cbd5e1" />
+
+          <!-- Panel 2: Current i(x, t) -->
+          <text x="${padL}" y="${y2T - 8}" font-size="12" font-weight="700" fill="#0f766e">2. Current Along Line i(x, t)   [units of I₀ = U₀ / Z₀]</text>
+          ${[-2, 0, 2, 4].map((v) => `
+            <line x1="${padL}" y1="${toY2(v).toFixed(1)}" x2="${padL + plotW}" y2="${toY2(v).toFixed(1)}" stroke="${v === 0 ? "#64748b" : "#e2e8f0"}" stroke-width="${v === 0 ? 1.4 : 1}" />
+            <text x="${padL - 7}" y="${(toY2(v) + 4).toFixed(1)}" text-anchor="end" font-size="10.5" fill="#475569">${v > 0 ? "+" + v : v} I₀</text>
+          `).join("")}
+          <polygon points="${iFill.join(" ")}" fill="rgba(15,118,110,0.18)" />
+          <polyline points="${iPts.join(" ")}" fill="none" stroke="#0f766e" stroke-width="2.8" />
+          <rect x="${padL}" y="${y2T}" width="${plotW}" height="${y2H}" fill="none" stroke="#cbd5e1" />
+          <text x="${padL}" y="${y2B + 14}" font-size="10.5" font-weight="600" fill="#475569">x = 0 km (Source Breaker)</text>
+          <text x="${padL + plotW}" y="${y2B + 14}" text-anchor="end" font-size="10.5" font-weight="600" fill="#475569">x = 300 km (${endLabel})</text>
+
+          ${frontSvg}
+
+          <!-- Panel 3: Scope u_B(t) vs Time -->
+          <text x="${padL}" y="${y3T - 8}" font-size="12" font-weight="700" fill="#92400e">3. Remote-End Voltage Over Time u_B(t)   [0 to 4.5 τ]</text>
+          ${[-1, 0, 1, 2, 3].map((v) => `
+            <line x1="${padL}" y1="${toY3(v).toFixed(1)}" x2="${padL + plotW}" y2="${toY3(v).toFixed(1)}" stroke="${v === 0 ? "#64748b" : "#e2e8f0"}" stroke-width="${v === 0 ? 1.3 : 1}" />
+            <text x="${padL - 7}" y="${(toY3(v) + 4).toFixed(1)}" text-anchor="end" font-size="10" fill="#475569">${v > 0 ? "+" + v : v}</text>
+          `).join("")}
+          ${[0, 1, 2, 3, 4].map((tv) => `
+            <line x1="${toX3(tv).toFixed(1)}" y1="${y3T}" x2="${toX3(tv).toFixed(1)}" y2="${y3B}" stroke="#e2e8f0" />
+            <text x="${toX3(tv).toFixed(1)}" y="${y3B + 14}" text-anchor="middle" font-size="10.5" fill="#475569">${tv}τ</text>
+          `).join("")}
+          <polyline points="${scopePreview.join(" ")}" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="4,3" />
+          <polyline points="${scopeLive.join(" ")}" fill="none" stroke="#b45309" stroke-width="3" />
+          <circle cx="${toX3(T).toFixed(1)}" cy="${toY3(Math.max(uMin, Math.min(uMax, atB.u))).toFixed(1)}" r="5.5" fill="#dc2626" stroke="#fff" stroke-width="2" />
+          <rect x="${padL}" y="${y3T}" width="${plotW}" height="${y3H}" fill="none" stroke="#cbd5e1" />
+        </svg>
+      `;
+    }
+
+    function waveLoop(ts) {
+      if (!document.body.contains(container)) return;
+      if (wPlaying) {
+        if (wLastTs !== null) {
+          const dtSec = Math.min(0.08, (ts - wLastTs) / 1000);
+          wTime += dtSec * parseFloat(wSpdEl.value);
+          if (wTime > 4.5) wTime = 0;
+          wTEl.value = wTime.toFixed(2);
+          renderWaveFrame();
+        }
+        wLastTs = ts;
+      } else {
+        wLastTs = null;
+      }
+      requestAnimationFrame(waveLoop);
+    }
+
+    wPlayBtn.addEventListener("click", () => {
+      wPlaying = !wPlaying;
+      wPlayBtn.textContent = wPlaying ? "Pause" : "Play Animation";
+      wLastTs = null;
+    });
+    wResetBtn.addEventListener("click", () => {
+      wTime = 0;
+      wTEl.value = 0;
+      wLastTs = null;
+      renderWaveFrame();
+    });
+    wTEl.addEventListener("input", () => {
+      wTime = parseFloat(wTEl.value);
+      wPlaying = false;
+      wPlayBtn.textContent = "Play Animation";
+      renderWaveFrame();
+    });
+    [wSpdEl, wREl, wUiEl, wEndEl].forEach((el) => el.addEventListener("input", renderWaveFrame));
+
+    container.querySelector("#w-p-reclose").addEventListener("click", () => {
+      wREl.value = 0; wUiEl.value = "-1"; wEndEl.value = "open"; wTime = 0; wPlaying = true; wPlayBtn.textContent = "Pause"; renderWaveFrame();
+    });
+    container.querySelector("#w-p-pir").addEventListener("click", () => {
+      wREl.value = 350; wUiEl.value = "-1"; wEndEl.value = "open"; wTime = 0; wPlaying = true; wPlayBtn.textContent = "Pause"; renderWaveFrame();
+    });
+    container.querySelector("#w-p-uncharged").addEventListener("click", () => {
+      wREl.value = 0; wUiEl.value = "0"; wEndEl.value = "open"; wTime = 0; wPlaying = true; wPlayBtn.textContent = "Pause"; renderWaveFrame();
+    });
+    container.querySelector("#w-p-short").addEventListener("click", () => {
+      wREl.value = 0; wUiEl.value = "0"; wEndEl.value = "short"; wTime = 0; wPlaying = true; wPlayBtn.textContent = "Pause"; renderWaveFrame();
+    });
+
+    renderWaveFrame();
+    requestAnimationFrame(waveLoop);
 
     const i0El = container.querySelector("#m4-i0");
     const zsEl = container.querySelector("#m4-zs");

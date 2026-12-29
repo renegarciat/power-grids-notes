@@ -302,7 +302,10 @@
         <button class="btn-light" id="btn-mark-read">
           ${isRead ? "✓ Basics Marked Understood" : "Mark Basics as Understood"}
         </button>
-        <button class="btn-primary" id="btn-go-lab">Next: Open Interactive Lab &rarr;</button>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          ${mod.id === "m1" ? `<button class="btn-light" id="btn-jump-wave-anim">Watch Wave Closing Animation (Lab 4A) &rarr;</button>` : ""}
+          <button class="btn-primary" id="btn-go-lab">Next: Open Interactive Lab &rarr;</button>
+        </div>
       </div>
     `;
 
@@ -311,6 +314,14 @@
       saveProgress();
       render();
     });
+    const jumpWave = stage.querySelector("#btn-jump-wave-anim");
+    if (jumpWave) {
+      jumpWave.addEventListener("click", () => {
+        state.view = "m4";
+        state.activeTab = "lab";
+        render();
+      });
+    }
     stage.querySelector("#btn-go-lab").addEventListener("click", () => {
       state.progress.basicsRead[mod.id] = true;
       saveProgress();
