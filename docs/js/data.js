@@ -223,6 +223,12 @@ window.STUDY_DATA = {
             wide: true,
             title: "How a Pre-Insertion Resistor (PIR) Limits Switching Overvoltages",
             caption: "Used when closing (or autoreclosing) a long unloaded overhead line. An auxiliary contact inserts $R \\approx Z_0$ ($300\\text{ to }400\\,\\Omega$) in series for ~10 ms to cut the launched switching wave in half and absorb reflections, before the main breaker contacts close in parallel to bypass the resistor."
+          },
+          {
+            src: "assets/why_waves_ladder.png",
+            wide: true,
+            title: "Why Switching a Floating Line Uses Wave Physics Instead of Lumped V = RI",
+            caption: "Signals travel at most at light speed ($v = 1/\\sqrt{lc} \\approx 300\\text{ m/}\\mu\\text{s}$). As each meter of the distributed $L$-$C$ ladder charges up sequentially, the line pulls a steady current $I = U_0 / Z_0$ (looking like a real resistor $Z_0 = \\sqrt{l/c}$ even though it is lossless) until the wave hits the open end and doubles like water hammer."
           }
         ],
         concepts: [
@@ -465,8 +471,20 @@ window.STUDY_DATA = {
       appearsIn: "2020, 2022, 2023, 2024 Jan, 2024 Apr, 2026",
       summary: "Calculate wave impedances, reflection/transmission coefficients, Bewley lattice tower-top voltages, and substation surge arrester protection margins.",
       basics: {
-        intro: "At 50 Hz, a 30-meter steel tower is just a short circuit to ground. During a microsecond lightning strike, however, the wave travels at nearly the speed of light ($300\\text{ m/}\\mu\\text{s}$), so the top of the tower feels a huge voltage BEFORE the bottom even knows lightning hit! That is why we model lines and towers as distributed $L$-$C$ ladder networks with wave impedance $Z_0$.",
+        intro: "At 50 Hz, a 30-meter steel tower is just a short circuit to ground. During a microsecond lightning strike or breaker closing, however, the wave travels at nearly the speed of light ($300\\text{ m/}\\mu\\text{s}$), so one end of a line or tower feels a huge voltage BEFORE the other end even knows anything happened! That is why we model lines and towers as distributed $L$-$C$ ladder networks with wave impedance $Z_0$.",
+        figures: [
+          {
+            src: "assets/why_waves_ladder.png",
+            wide: true,
+            title: "Why Long Lines Obey Wave Physics Instead of Ordinary Lumped V = RI",
+            caption: "Every meter of wire has tiny series inductance $l\\,dx$ and shunt capacitance $c\\,dx$. Charging each meter sequentially at speed $v = 1/\\sqrt{lc}$ draws a steady current $I = (c\\cdot v)U_0 = U_0 / Z_0$, so the untouched line acts like a real resistor $Z_0 = \\sqrt{l/c}$ until the wave hits the far end and reflects."
+          }
+        ],
         concepts: [
+          {
+            heading: "0. Why Waves Instead of Ordinary Lumped V = RI (or a Single Capacitor)?",
+            body: "Ordinary lumped circuit rules ($V = RI$ or a single capacitor $C$) secretly assume that when a switch closes, voltage appears everywhere on the wire at the exact same instant. On a 300 km transmission line, electricity cannot beat the speed of light ($v = 1/\\sqrt{lc} \\approx 300\\text{ m/}\\mu\\text{s}$), so it takes $1000\\,\\mu\\text{s}$ ($1\\text{ ms}$) for the far end to even learn the switch closed! Rather than being one giant lumped capacitor (which would draw infinite current at $t = 0$), every meter of wire has both tiny series inductance $l\\,dx$ and tiny capacitance to ground $c\\,dx$. The voltage propagates down this $L$-$C$ ladder like falling dominoes: every second it charges a fresh length $v$ of capacitance ($c\\cdot v$) to voltage $U_0$, requiring steady current $I = (c\\cdot v)U_0 = \\sqrt{c/l}\\,U_0 = U_0 / Z_0$. That is why an open, lossless line acts just like a resistor $Z_0 = \\sqrt{l/c}$ during a transient (storing energy into fields instead of heat), and why hitting the open end produces a 'water hammer' reflection that doubles the voltage!"
+          },
           {
             heading: "1. Wave Impedance & Parallel Injection",
             body: "An overhead wire of radius $r$ at height $H$ has wave impedance $Z_0 = \\sqrt{l/c} \\approx 60\\ln(2H/r)$ [$\\Omega$] (typically 300–500 $\\Omega$). When lightning injects current $I_0$ into the middle of a wire, the current splits in half ($I_0/2$ left, $I_0/2$ right), creating voltage waves $u_0 = \\frac{Z_0}{2}I_0$. If it strikes a tower top connected to two shield wires and the tower ($Z_t$), the effective impedance is $Z_{\\text{eff}} = Z_t \\parallel Z_s \\parallel Z_s$, so $u_0 = Z_{\\text{eff}} I_0$."
