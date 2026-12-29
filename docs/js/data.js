@@ -196,9 +196,15 @@ window.STUDY_DATA = {
             caption: "An insulated feed-through that carries a live HV conductor safely through a grounded metal wall (transformer or dead-tank breaker). Ribbed outer porcelain sheds prevent wet surface flashover, the mounting flange bolts to the grounded tank, and the lower extension leaves room for a Current Transformer (CT)."
           },
           {
+            src: "assets/bushing_how_it_works.png",
+            wide: true,
+            title: "How a Condenser Bushing Actually Lowers Electric Field Stress (Side Cutaway)",
+            caption: "Why plain insulation fails: the innermost ring has the smallest surface area ($2\\pi r L$), giving the smallest capacitance $C_1$, so in series ($V_i = Q/C_i$) it takes ~45% of the total voltage while the outer layers barely work. By inserting concentric aluminum foils that get progressively shorter as radius grows ($2\\pi r L = \\text{const}$), every layer gets equal capacitance ($C_1 = C_2 = C_3 = C_4$) and equal voltage ($25\\text{ kV}$ each), cutting the peak electric field nearly in half while also spreading voltage evenly along the height."
+          },
+          {
             src: "assets/bushing_grading.png",
-            title: "Inside a Condenser Bushing: Electric Field Grading",
-            caption: "Concentric aluminum foil cylinders wrapped inside oil- or resin-impregnated paper form a series of equal capacitors ($C_1, C_2, \\dots$) between the live central conductor and the grounded flange. This spreads the radial and axial electric field evenly so breakdown does not start at the conductor or flange edge."
+            title: "Top View of a Condenser Bushing: Radial Field Profile",
+            caption: "Looking from above at the concentric foil cylinders ($C_1\\text{–}C_5$) between the live central conductor and the grounded flange. Compare the red 'Without Grading' $1/r$ spike right at the conductor against the flatter blue 'With Grading' sawtooth curve."
           }
         ],
         concepts: [
@@ -207,8 +213,8 @@ window.STUDY_DATA = {
             body: "You cannot instantly force a 40 kA AC current to zero in an inductive grid; doing so would create an enormous voltage ($L\\,\\frac{di}{dt}$). Instead, the breaker pulls its contacts apart (drawing an arc) and continuously cools the arc zone while the current is still flowing: in an $\\text{SF}_6$ puffer or self-blast breaker, pressurized gas is already blasting through the nozzle; in a vacuum interrupter, metal vapor diffuses away into the vacuum chamber. While current is high, the arc's heat overpowers this cooling. When the 50 Hz current naturally approaches zero, the heat input drops to zero and the cooling finally wins, extinguishing the arc. Right after current zero, the gap's Dielectric Recovery Voltage (DRV) must rise faster than the grid's Transient Recovery Voltage (TRV). If $\\text{TRV} > \\text{DRV}$, the arc restrikes."
           },
           {
-            heading: "2. Why High Voltage Needs Electric Field Control",
-            body: "Sharp metal edges, stranded cable conductors, and grounded tank walls concentrate electric field lines. Whenever you see a bushing, a cable termination, or an XLPE cable cross-section on the exam, the answer almost always involves field grading: condenser foil layers in bushings, semiconducting layers (semicons) in cables, and grading capacitors across multi-chamber circuit breakers."
+            heading: "2. Why High Voltage Needs Electric Field Control (Condenser Bushings)",
+            body: "Sharp metal edges, stranded cable conductors, and grounded tank walls concentrate electric field lines. In a plain cylinder of insulation around a wire, the innermost ring has the smallest circumference and therefore the smallest capacitance $C_1$, while outer rings have huge capacitances. Because series capacitors share the same charge ($V_i = Q/C_i$), the tiny innermost layer gets overloaded with nearly half of the total voltage while the outer insulation is wasted. A condenser bushing fixes this by wrapping concentric aluminum foil cylinders inside the paper insulation and making each outer foil progressively shorter as its radius grows ($A = 2\\pi r L = \\text{constant}$). That gives every layer the exact same capacitance ($C_1 = C_2 = \\dots = C_n$) so every layer carries an equal share of the voltage, cutting the peak radial electric field nearly in half and stepping the voltage smoothly along the outside porcelain surface."
           },
           {
             heading: "3. Earth Potential Rise (EPR) During Ground Faults",

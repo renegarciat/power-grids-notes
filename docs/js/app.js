@@ -258,7 +258,7 @@
     const figuresHtml = (b.figures && b.figures.length)
       ? `<div class="figure-grid">
           ${b.figures.map((fig) => `
-            <figure class="figure-card">
+            <figure class="figure-card ${fig.wide ? "figure-wide" : ""}">
               <div class="figure-img-wrap">
                 <img src="${fig.src}" alt="${fig.title}" loading="lazy" />
               </div>

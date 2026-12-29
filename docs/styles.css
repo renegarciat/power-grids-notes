@@ -926,6 +926,15 @@ html, body {
   flex-direction: column;
 }
 
+.figure-card.figure-wide {
+  grid-column: 1 / -1;
+}
+
+.figure-card.figure-wide .figure-img-wrap {
+  height: auto;
+  max-height: 680px;
+}
+
 .figure-img-wrap {
   background: #ffffff;
   height: 360px;
